@@ -36,83 +36,106 @@ export default function ProgressView({ data }: { data: AppData }) {
 
   return (
     <section>
-      {data.projects.length > 0 && (
-        <select className="filter" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label="Project filter">
-          <option value="">All projects</option>
-          {data.projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      )}
-
-      <div className="stats">
-        <Stat label="Total" value={formatHours(totalHours(entries, now))} />
-        <Stat label="This week" value={formatHours(weeks[weeks.length - 1].hours)} />
-        <Stat label="Tasks done" value={`${doneTasks}/${allTasks.length}`} />
+      {/* Top: which project(s) to show, and the headline numbers. */}
+      <div className="card page-head">
+        <div className="row spread">
+          <h2>Progress</h2>
+          {data.projects.length > 0 && (
+            <select className="filter" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label="Project filter">
+              <option value="">All projects</option>
+              {data.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className="stats inline">
+          <Stat label="Total" value={formatHours(totalHours(entries, now))} />
+          <Stat label="This week" value={formatHours(weeks[weeks.length - 1].hours)} />
+          <Stat label="Tasks done" value={`${doneTasks}/${allTasks.length}`} />
+        </div>
       </div>
 
-      {current.map((s) => (
-        <div className="card" key={s.id}>
-          <h2>
-            Current sprint: {s.name}
-            {!projectId && <span className="muted"> · {projectName(s.projectId)}</span>}
-          </h2>
-          <div className="muted small">Ends {s.endDate}</div>
-          <p>
-            {formatHours(totalHours(data.entries.filter((e) => e.sprintId === s.id), now))} logged ·{' '}
-            {s.tasks.filter((t) => t.done).length}/{s.tasks.length} tasks done
-          </p>
-        </div>
-      ))}
+      <div className="columns">
+        {/* Left: hours over time and the sprints running now. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">Hours per week</h2>
+          </div>
+          <div className="card">
+            <div className="chart">
+              {weeks.map((w) => (
+                <div key={w.label} className="col" title={`${w.label}: ${formatHours(w.hours)}`}>
+                  <span className="small">{w.hours ? w.hours.toFixed(1) : ''}</span>
+                  <div className="fill" style={{ height: `${(w.hours / maxWeek) * 100}%` }} />
+                  <span className="small muted">{w.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-      <div className="card">
-        <h2>Hours per week</h2>
-        <div className="chart">
-          {weeks.map((w) => (
-            <div key={w.label} className="col" title={`${w.label}: ${formatHours(w.hours)}`}>
-              <span className="small">{w.hours ? w.hours.toFixed(1) : ''}</span>
-              <div className="fill" style={{ height: `${(w.hours / maxWeek) * 100}%` }} />
-              <span className="small muted">{w.label}</span>
+          {current.length > 0 && (
+            <div className="row spread column-head">
+              <h2 className="column-title">Current sprint{current.length === 1 ? '' : 's'}</h2>
+            </div>
+          )}
+          {current.map((s) => (
+            <div className="card" key={s.id}>
+              <h2>
+                {s.name}
+                {!projectId && <span className="muted"> · {projectName(s.projectId)}</span>}
+              </h2>
+              <div className="muted small">Ends {s.endDate}</div>
+              <p>
+                {formatHours(totalHours(data.entries.filter((e) => e.sprintId === s.id), now))} logged ·{' '}
+                {s.tasks.filter((t) => t.done).length}/{s.tasks.length} tasks done
+              </p>
             </div>
           ))}
         </div>
-      </div>
 
-      {projectId ? (
-        <div className="card">
-          <h2>By sprint</h2>
-          {sprints.length === 0 && <p className="muted">No sprints in this project yet.</p>}
-          <ul className="list">
-            {sprints.map((s) => (
-              <li key={s.id}>
-                <span>{s.name}</span>
-                <span>{formatHours(totalHours(data.entries.filter((e) => e.sprintId === s.id), now))}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="card">
-          <h2>By project</h2>
-          {data.projects.length === 0 && <p className="muted">No projects yet.</p>}
-          <ul className="list">
-            {data.projects.map((p) => (
-              <li key={p.id}>
-                <span>{p.name}</span>
-                <span>{formatHours(totalHours(data.entries.filter((e) => e.projectId === p.id), now))}</span>
-              </li>
-            ))}
-            {unassigned.length > 0 && (
-              <li>
-                <span className="muted">No project</span>
-                <span>{formatHours(totalHours(unassigned, now))}</span>
-              </li>
+        {/* Right: where the hours went. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">{projectId ? 'By sprint' : 'By project'}</h2>
+          </div>
+          <div className="card">
+            {projectId ? (
+              <>
+                {sprints.length === 0 && <p className="muted">No sprints in this project yet.</p>}
+                <ul className="list">
+                  {sprints.map((s) => (
+                    <li key={s.id}>
+                      <span>{s.name}</span>
+                      <span>{formatHours(totalHours(data.entries.filter((e) => e.sprintId === s.id), now))}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                {data.projects.length === 0 && <p className="muted">No projects yet.</p>}
+                <ul className="list">
+                  {data.projects.map((p) => (
+                    <li key={p.id}>
+                      <span>{p.name}</span>
+                      <span>{formatHours(totalHours(data.entries.filter((e) => e.projectId === p.id), now))}</span>
+                    </li>
+                  ))}
+                  {unassigned.length > 0 && (
+                    <li>
+                      <span className="muted">No project</span>
+                      <span>{formatHours(totalHours(unassigned, now))}</span>
+                    </li>
+                  )}
+                </ul>
+              </>
             )}
-          </ul>
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

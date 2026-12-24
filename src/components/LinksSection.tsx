@@ -17,7 +17,7 @@ export default function LinksSection({ project, data, actions }: Props) {
 
   return (
     <>
-      <div className="row spread">
+      <div className="row spread column-head">
         <h2 className="column-title">Links / Files</h2>
         {!adding && (
           <button className="icon" onClick={() => setAdding(true)}>

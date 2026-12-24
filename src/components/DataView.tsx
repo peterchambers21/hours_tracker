@@ -21,26 +21,52 @@ export default function DataView({ data, actions }: Props) {
     }
   }
 
+  const count = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
   return (
     <section>
-      <div className="card stack">
-        <h2>Backup</h2>
+      {/* Top: what is stored, and where. */}
+      <div className="card page-head">
+        <h2>Your data</h2>
         <p className="muted">
-          Data is stored only in this browser on this device. Export a backup regularly, and import it to move your data to
-          another device.
+          Everything is stored only in this browser on this device. Export a backup regularly, and import it to move your data
+          to another device.
         </p>
-        <button onClick={() => exportData(data)}>Export JSON</button>
-        <label className="button secondary">
-          Import JSON
-          <input type="file" accept="application/json,.json" onChange={importFile} hidden />
-        </label>
+        <div className="muted small">
+          {count(data.projects.length, 'project')} · {count(data.sprints.length, 'sprint')} · {count(data.entries.length, 'time entry', 'time entries')} ·{' '}
+          {count(data.links.length, 'link')}
+        </div>
       </div>
 
-      <div className="card stack">
-        <h2>Reset</h2>
-        <button className="danger" onClick={() => confirm('Delete ALL entries and sprints? This cannot be undone.') && actions.replaceAll(emptyData)}>
-          Delete all data
-        </button>
+      <div className="columns">
+        {/* Left: save and restore. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">Backup</h2>
+          </div>
+          <div className="card stack">
+            <p className="muted small">Download everything as a JSON file.</p>
+            <button onClick={() => exportData(data)}>Export JSON</button>
+            <p className="muted small">Restore from a backup file. This replaces what is here now.</p>
+            <label className="button secondary">
+              Import JSON
+              <input type="file" accept="application/json,.json" onChange={importFile} hidden />
+            </label>
+          </div>
+        </div>
+
+        {/* Right: start over. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">Reset</h2>
+          </div>
+          <div className="card stack">
+            <p className="muted small">Delete all projects, sprints, hours and links from this device. Export a backup first if you might want them back.</p>
+            <button className="danger" onClick={() => confirm('Delete ALL data? This cannot be undone.') && actions.replaceAll(emptyData)}>
+              Delete all data
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

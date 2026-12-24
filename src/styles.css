@@ -24,7 +24,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 
-.app { max-width: 640px; margin: 0 auto; padding: 0 12px 88px; }
+.app { max-width: 1100px; margin: 0 auto; padding: 0 12px 88px; }
 header h1 { font-size: 1.25rem; margin: 16px 4px; }
 h2 { font-size: 1rem; margin: 0 0 8px; }
 p { margin: 8px 0; }
@@ -58,7 +58,7 @@ button.project-card {
 }
 button.project-card h2 { margin: 0; }
 select:disabled { opacity: 0.5; }
-select.filter { width: 100%; margin-bottom: 12px; }
+select.filter { width: auto; max-width: 60%; }
 
 .list { list-style: none; padding: 0; margin: 8px 0; }
 .list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -101,15 +101,30 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .list li > .link-form { flex: 1; }
 .link-form { margin-bottom: 8px; }
 
-/* ---- Project page: info on top, Sprints | Links/Files below ---- */
-/* The project page gets more room than the other tabs, for its two columns. */
-.app:has(.project-detail) { max-width: 1100px; }
+/* ---- Page layout used by every tab ----
+   <div class="card page-head">  summary across the top
+   <div class="columns">          two labelled columns below, split by a line;
+     <div class="column">         they stack on narrow screens (phones)        */
+.page-head h2 { font-size: 1.1rem; }
 .column-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 4px 4px 8px; }
-.project-columns { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.project-columns > .column { min-width: 0; }
+.column-head { min-height: 34px; }
+.column-head .column-title { margin-bottom: 4px; }
+.columns { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.columns > .column { min-width: 0; }
 
 @media (min-width: 820px) {
-  .project-columns { grid-template-columns: 3fr 2fr; gap: 0; }
-  .project-columns > .column:first-child { padding-right: 16px; }
-  .project-columns > .column + .column { border-left: 1px solid var(--border); padding-left: 16px; }
+  .columns { grid-template-columns: 3fr 2fr; gap: 0; }
+  .columns > .column:first-child { padding-right: 16px; }
+  .columns > .column + .column { border-left: 1px solid var(--border); padding-left: 16px; }
+  /* Timer form fits on one line on wide screens. */
+  .timer-form { flex-direction: row; align-items: center; }
+  .timer-form > input { flex: 2; min-width: 0; }
+  .timer-form > .row { flex: 2; }
+  /* Keep the bottom tab bar from stretching across a wide screen. */
+  .tabs { justify-content: center; }
+  .tabs button { max-width: 200px; }
 }
+
+/* Summary numbers inside a page-head card. */
+.stats.inline { margin-top: 8px; }
+.stats.inline .stat { background: var(--bg); border: none; margin: 0; padding: 10px; border-radius: 10px; text-align: center; }

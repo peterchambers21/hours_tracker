@@ -25,22 +25,49 @@ export default function ProjectsView({ data, actions }: Props) {
     setOpenId(id);
   }
 
+  const activeSprints = data.sprints.filter((s) => isActive(s)).length;
+
   return (
     <section>
-      <details className="card" open={data.projects.length === 0}>
-        <summary>New project</summary>
-        <form onSubmit={add} className="stack">
-          <input placeholder="Project name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          <input placeholder="Description (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <button type="submit">Create project</button>
-        </form>
-      </details>
+      {/* Top: overview of all projects. */}
+      <div className="card page-head">
+        <h2>Projects</h2>
+        <div className="muted small">
+          {data.projects.length} project{data.projects.length === 1 ? '' : 's'} · {formatHours(totalHours(data.entries.filter((e) => e.projectId)))} logged ·{' '}
+          {activeSprints} sprint{activeSprints === 1 ? '' : 's'} running now
+        </div>
+      </div>
 
-      {data.projects.length === 0 && <p className="muted center">No projects yet. Create one above, then add sprints to it.</p>}
+      <div className="columns">
+        {/* Left: the projects; tap one to open it. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">Your projects</h2>
+          </div>
+          {data.projects.length === 0 && (
+            <div className="card">
+              <p className="muted">No projects yet. Create one with the New project form, then add sprints to it.</p>
+            </div>
+          )}
+          {data.projects.map((p) => (
+            <ProjectCard key={p.id} project={p} data={data} onOpen={() => setOpenId(p.id)} />
+          ))}
+        </div>
 
-      {data.projects.map((p) => (
-        <ProjectCard key={p.id} project={p} data={data} onOpen={() => setOpenId(p.id)} />
-      ))}
+        {/* Right: create a project. */}
+        <div className="column">
+          <div className="row spread column-head">
+            <h2 className="column-title">New project</h2>
+          </div>
+          <div className="card">
+            <form onSubmit={add} className="stack">
+              <input placeholder="Project name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+              <input placeholder="Description (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              <button type="submit">Create project</button>
+            </form>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

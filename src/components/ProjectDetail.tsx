@@ -78,7 +78,7 @@ export default function ProjectDetail({ project, data, actions, onBack }: Props)
         ‹ All projects
       </button>
 
-      <div className="card">
+      <div className="card page-head">
         {editing ? (
           <form onSubmit={saveEdit} className="stack">
             <input value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} aria-label="Project name" required />
@@ -112,9 +112,11 @@ export default function ProjectDetail({ project, data, actions, onBack }: Props)
       </div>
 
       {/* Sprints on the left, links on the right (stacked on narrow screens). */}
-      <div className="project-columns">
+      <div className="columns">
         <div className="column">
-          <h2 className="column-title">Sprints</h2>
+          <div className="row spread column-head">
+            <h2 className="column-title">Sprints</h2>
+          </div>
           <details className="card" open={sprints.length === 0}>
             <summary>New sprint</summary>
             <form onSubmit={addSprint} className="stack">
