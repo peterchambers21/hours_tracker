@@ -2,6 +2,8 @@ import { emptyData, type AppData, type Sprint, type TimeEntry } from './types';
 import { newId } from './utils';
 
 const KEY = 'hours-tracker:data';
+/** When a backup was last exported on this device (kept apart from the data itself). */
+const BACKUP_KEY = 'hours-tracker:lastBackup';
 
 export function loadData(): AppData {
   try {
@@ -59,8 +61,34 @@ function migrateV2(v2: DataV2): AppData {
   return { ...v2, version: 3, links: [] };
 }
 
-/** Downloads all data as a JSON file so it can be backed up or moved to another device. */
-export function exportData(data: AppData): void {
+/** When a backup was last exported from this device, if ever. */
+export function getLastBackup(): Date | null {
+  const raw = localStorage.getItem(BACKUP_KEY);
+  return raw ? new Date(raw) : null;
+}
+
+/**
+ * Asks the browser not to clear this site's data when space runs low or the site goes
+ * unused (Safari can delete it after about 7 days without a visit). Resolves to whether
+ * the data is now protected. Browsers decide for themselves; installed apps are usually
+ * approved, and Firefox may ask the user.
+ */
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (!navigator.storage?.persist) return false;
+  if (await navigator.storage.persisted()) return true;
+  return navigator.storage.persist();
+}
+
+/** Whether the browser has agreed to keep this site's data. */
+export async function isStoragePersisted(): Promise<boolean> {
+  return (await navigator.storage?.persisted?.()) ?? false;
+}
+
+/**
+ * Downloads all data as a JSON file so it can be backed up or moved to another device,
+ * and records when that happened. Returns the time of the backup.
+ */
+export function exportData(data: AppData): Date {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -68,4 +96,7 @@ export function exportData(data: AppData): void {
   a.download = `hours-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
+  const now = new Date();
+  localStorage.setItem(BACKUP_KEY, now.toISOString());
+  return now;
 }

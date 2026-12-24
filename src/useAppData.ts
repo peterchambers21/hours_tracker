@@ -59,6 +59,15 @@ export function useAppData() {
         entries: [{ ...entry, id: newId() }, ...d.entries].sort((a, b) => b.start.localeCompare(a.start)),
       }));
     },
+    /** Changes an entry's times, description, project or sprint. */
+    updateEntry(id: string, changes: Partial<Omit<TimeEntry, 'id'>>) {
+      setData((d) => ({
+        ...d,
+        entries: d.entries
+          .map((e) => (e.id === id ? { ...e, ...changes } : e))
+          .sort((x, y) => y.start.localeCompare(x.start)),
+      }));
+    },
     deleteEntry(id: string) {
       setData((d) => ({ ...d, entries: d.entries.filter((e) => e.id !== id) }));
     },

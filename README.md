@@ -42,13 +42,16 @@ data between devices.
 ```
 src/
   types.ts          Data model (Project, Sprint, Task, TimeEntry, Link, AppData)
-  storage.ts        localStorage load/save, JSON import/export, version migrations
+  storage.ts        localStorage load/save, JSON import/export, version migrations,
+                    backup date, persistent-storage request
+  useBackup.ts      Backup status + reminder logic
   useAppData.ts     React hook holding all state + actions (add/delete/etc.)
   utils.ts          Time math and formatting helpers
   links.ts          Link URL checks and site labels (GitHub, Google Doc, ...)
   App.tsx           Tab layout
   components/
-    HoursView.tsx     Start/stop timer, manual entries, time log
+    HoursView.tsx     Timer (with forgotten-timer check), time log with editing
+    EntryForm.tsx     Add/edit one time entry (date, start/end time, project/sprint)
     ProjectsView.tsx         Project list, create projects
     ProjectDetail.tsx        One project: edit/delete it, New sprint form, its sprints
     LinksSection.tsx         A project's links: add, edit, delete
@@ -65,7 +68,6 @@ public/
 
 ## Ideas for next steps
 
-- Edit existing time entries (projects, sprints and tasks are editable)
 - Categories or tags on entries (research, coding, meetings, writing)
 - Weekly hour goal and a streak counter
 - Export to CSV for reports to your advisor

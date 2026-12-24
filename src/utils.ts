@@ -34,6 +34,14 @@ export function toDateInput(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** Local time as HH:MM, for <input type="time">. */
+export function toTimeInput(d: Date): string {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Combines a YYYY-MM-DD date and an HH:MM time (both local) into a Date. */
+export const fromDateTimeInputs = (date: string, time: string): Date => new Date(`${date}T${time}`);
+
 /** Monday 00:00 of the week containing `d`. */
 export function startOfWeek(d: Date): Date {
   const result = new Date(d);

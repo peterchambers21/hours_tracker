@@ -1,14 +1,16 @@
 import type { ChangeEvent } from 'react';
 import type { Actions } from '../useAppData';
 import { emptyData, type AppData } from '../types';
-import { exportData, parseData } from '../storage';
+import { parseData } from '../storage';
+import { daysAgo, type Backup } from '../useBackup';
 
 interface Props {
   data: AppData;
   actions: Actions;
+  backup: Backup;
 }
 
-export default function DataView({ data, actions }: Props) {
+export default function DataView({ data, actions, backup }: Props) {
   async function importFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -32,6 +34,26 @@ export default function DataView({ data, actions }: Props) {
           Everything is stored only in this browser on this device. Export a backup regularly, and import it to move your data
           to another device.
         </p>
+        <ul className="status">
+          <li className={backup.lastBackup ? 'ok' : 'warn'}>
+            {backup.lastBackup ? `Last backup: ${daysAgo(backup.lastBackup)} (${backup.lastBackup.toLocaleDateString()})` : 'Not backed up yet'}
+          </li>
+          {backup.persisted !== null && (
+            <li className={backup.persisted ? 'ok' : 'warn'}>
+              {backup.persisted ? (
+                'Protected: the browser won’t clear this data on its own'
+              ) : (
+                <>
+                  Not protected: the browser may clear this data if space runs low or you don’t open the app for a while.
+                  Installing it (Add to Home Screen) usually fixes this.{' '}
+                  <button className="link-button" onClick={backup.requestProtection}>
+                    Ask again
+                  </button>
+                </>
+              )}
+            </li>
+          )}
+        </ul>
         <div className="muted small">
           {count(data.projects.length, 'project')} · {count(data.sprints.length, 'sprint')} · {count(data.entries.length, 'time entry', 'time entries')} ·{' '}
           {count(data.links.length, 'link')}
@@ -46,7 +68,7 @@ export default function DataView({ data, actions }: Props) {
           </div>
           <div className="card stack">
             <p className="muted small">Download everything as a JSON file.</p>
-            <button onClick={() => exportData(data)}>Export JSON</button>
+            <button onClick={backup.backupNow}>Export JSON</button>
             <p className="muted small">Restore from a backup file. This replaces what is here now.</p>
             <label className="button secondary">
               Import JSON

@@ -128,3 +128,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Summary numbers inside a page-head card. */
 .stats.inline { margin-top: 8px; }
 .stats.inline .stat { background: var(--bg); border: none; margin: 0; padding: 10px; border-radius: 10px; text-align: center; }
+
+/* Backup reminder across the top of every tab. */
+.banner { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-color: #d97706; }
+.banner > span { flex: 1 1 260px; }
+
+/* Status lines on the Data tab. */
+.status { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.status li::before { margin-right: 6px; font-weight: 700; }
+.status li.ok::before { content: '✓'; color: #16a34a; }
+.status li.warn::before { content: '!'; color: #d97706; }
+button.link-button { background: none; border: none; padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; }
+.list li > .entry-form { flex: 1; }
+.banner-inline { border: 1px solid #d97706; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.banner-inline .row { flex-wrap: wrap; }
