@@ -1,0 +1,115 @@
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --border: #e3e5e8;
+  --accent: #2563eb;
+  --danger: #dc2626;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111318;
+    --card: #1b1e25;
+    --text: #e6e8eb;
+    --muted: #9aa1ab;
+    --border: #2c313a;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.app { max-width: 640px; margin: 0 auto; padding: 0 12px 88px; }
+header h1 { font-size: 1.25rem; margin: 16px 4px; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+p { margin: 8px 0; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+details[open] summary { margin-bottom: 10px; }
+
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > input, .row > select { flex: 1; min-width: 0; }
+.spread { justify-content: space-between; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.small { font-size: 0.8rem; }
+
+input, select, button, .button {
+  font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text);
+}
+input[type='checkbox'] { padding: 0; }
+button, .button { background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600; text-align: center; }
+button.secondary, .button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button.danger { background: var(--danger); }
+button.icon { background: transparent; color: var(--muted); padding: 4px 8px; font-weight: normal; }
+
+button.back { margin-bottom: 12px; }
+button.project-card {
+  display: block; width: 100%; text-align: left; color: var(--text); background: var(--card);
+  border: 1px solid var(--border); font-weight: normal;
+}
+button.project-card h2 { margin: 0; }
+select:disabled { opacity: 0.5; }
+select.filter { width: 100%; margin-bottom: 12px; }
+
+.list { list-style: none; padding: 0; margin: 8px 0; }
+.list li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.list li > :first-child { flex: 1; }
+.list li:last-child { border-bottom: none; }
+.done { text-decoration: line-through; color: var(--muted); }
+
+.timer { text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.clock { font-size: 2.5rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+.bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 8px 0; }
+.bar > div { height: 100%; background: var(--accent); }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { text-align: center; }
+.stat .value { font-size: 1.4rem; font-weight: 700; }
+
+.chart { display: flex; align-items: flex-end; gap: 6px; height: 160px; }
+.chart .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.chart .fill { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+.chart .col .muted { white-space: nowrap; font-size: 0.65rem; }
+
+.tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--card);
+  border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button { flex: 1; background: none; color: var(--muted); border-radius: 0; padding: 16px 0; }
+.tabs button.active { color: var(--accent); }
+
+.error { color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.list li > input { flex: 1; min-width: 0; }
+
+.link { min-width: 0; overflow-wrap: anywhere; }
+.link a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem;
+  background: var(--border); color: var(--text);
+}
+.list li > .link-form { flex: 1; }
+.link-form { margin-bottom: 8px; }
+
+/* ---- Project page: info on top, Sprints | Links/Files below ---- */
+/* The project page gets more room than the other tabs, for its two columns. */
+.app:has(.project-detail) { max-width: 1100px; }
+.column-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 4px 4px 8px; }
+.project-columns { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.project-columns > .column { min-width: 0; }
+
+@media (min-width: 820px) {
+  .project-columns { grid-template-columns: 3fr 2fr; gap: 0; }
+  .project-columns > .column:first-child { padding-right: 16px; }
+  .project-columns > .column + .column { border-left: 1px solid var(--border); padding-left: 16px; }
+}
